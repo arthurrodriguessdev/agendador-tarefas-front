@@ -14,6 +14,10 @@ export async function deleteTask(idTask: number){
     return await callAPI(`/tarefas/${idTask}`, true, "DELETE")
 }
 
+export async function createNewTaskByAI(prompt: string){
+    return await callAPI("/tarefas/generate/", true, "POST")
+}
+
 export function useTasksData(){
     return useQuery({
         queryFn: getAllTasks,

@@ -149,3 +149,33 @@
     font-size: var(--font-size-xs);
     color: var(--text-muted-color);
 }
+
+/* AI section */
+.ai-div{
+    padding: 20px;
+    border: 2px solid var(--highlight-color);
+    border-radius: 12px;
+}
+
+.ai-div h2{
+    font-size: var(--font-size-xl);
+    margin-bottom: 5px;
+}
+
+.ai-div p{
+    font-size: var(--font-size-xs);
+}
+
+.ai-div form{
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.ai-div form input{
+    width: 90%;
+    height: 50px;
+    border-radius: 12px;
+    background-color: var(--background-forms-color);
+    color: var(--text-black-color);
+}

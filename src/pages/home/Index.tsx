@@ -5,9 +5,15 @@ import { TaskStatus } from "../../types/enums/tasksEnum.ts"
 import { ClipboardList, Clock, Bell, CircleX } from "lucide-react"
 import { stringToISOFormat } from "../../services/utilities/dateUtilities.ts"
 import { Spinner } from "../../components/Spinner.tsx"
+import { Button } from "../../components/Button.tsx"
+import { useState } from "react"
+import { type SubmitEvent as ReactSubmitEvent } from "react"
+import {  createNewTaskByAI } from "../../services/taskService.ts"
+
 
 export function Index(){
     const { data, isLoading, isError } = useTasksData()
+    const [isGeneratingTask, setIsGeneratingTask] = useState(false)
 
     if(isLoading){
         return(<Spinner/>)
@@ -51,7 +57,7 @@ export function Index(){
             const component = (
                 <div className="next-tasks-body" key={task.id}>
                     <div className="nome-descricao-task">
-                        <p>{task.nomeTarefa}</p>
+                        <p>{task.nomeTarefa.toUpperCase()}</p>
                         <p>{task.descricaoTarefa}</p>
                     </div>
 
@@ -64,6 +70,47 @@ export function Index(){
             return component
         }
     })
+
+    // Function that control the creation of task by AI prompt
+    async function handleGenerateTask(e: ReactSubmitEvent){
+        e.preventDefault()
+        
+        const data = new FormData(e.currentTarget as HTMLFormElement)
+        const prompt = data.get("prompt-generate-task") as string
+        if(!prompt?.trim()) return
+
+        try{
+            setIsGeneratingTask(true)
+            const response = await createNewTaskByAI(prompt)
+            
+        } finally{
+            setIsGeneratingTask(false)
+        }
+    }
+
+    // AI generate task component
+    const AIGenerateTaskComponent = (
+        <div className="ai-div">
+            <h2>Crie suas tarefas com IA</h2>
+            <p>
+                Descreva o que você precisa fazer e deixe a 
+                IA organizar suas tarefas!
+            </p>
+
+            <form onSubmit={handleGenerateTask}>
+                <input 
+                    type="text" 
+                    name="prompt-generate-task"
+                    required
+                    placeholder="Ex: Preciso estudar para uma prova de Java amanhã..."
+                />
+
+                <Button typeButton="submit" disabled={isGeneratingTask}>
+                    {isGeneratingTask ? "Gerando Tarefa..." : "Gerar Tarefa"}
+                </Button>
+            </form>
+        </div>
+    )
 
     const totalTasks = data ? data?.length : 0
     const dateNow = format(Date.now(), "EEEE, MMMM d")
@@ -111,7 +158,9 @@ export function Index(){
                     </div>
                 </div>
             </div>
-            
+
+            {AIGenerateTaskComponent}
+
             {/* Section Next Tasks */}
             <div className="next-tasks-div">
                 {nextTasksComponentHeader}
