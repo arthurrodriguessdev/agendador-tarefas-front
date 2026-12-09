@@ -152,30 +152,52 @@
 
 /* AI section */
 .ai-div{
-    padding: 20px;
-    border: 2px solid var(--highlight-color);
+    padding: 24px;
+    margin-bottom: 24px;
+    border: 1px solid var(--background-secundary-color);
     border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 
 .ai-div h2{
     font-size: var(--font-size-xl);
-    margin-bottom: 5px;
+    margin-bottom: 8px;
 }
 
 .ai-div p{
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
+    color: var(--text-muted-color);
 }
 
 .ai-div form{
     display: flex;
     flex-direction: row;
-    gap: 10px;
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 12px;
 }
 
 .ai-div form input{
-    width: 90%;
-    height: 50px;
-    border-radius: 12px;
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--background-secundary-color);
+    outline: none;
+    border-radius: 8px;
     background-color: var(--background-forms-color);
     color: var(--text-black-color);
+    font-size: var(--font-size-sm);
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+}
+
+.ai-div form input::placeholder{
+    color: var(--text-muted-color);
+}
+
+.ai-div form input:focus{
+    border-color: var(--highlight-color);
 }

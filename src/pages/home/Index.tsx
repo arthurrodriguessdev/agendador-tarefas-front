@@ -15,6 +15,12 @@ export function Index(){
     const { data, isLoading, isError } = useTasksData()
     const [isGeneratingTask, setIsGeneratingTask] = useState(false)
 
+    type typeMessage = "success" | "error" | null
+    const [message, setMessage] = useState({
+        "message": "",
+        "type": null as typeMessage
+    })
+
     if(isLoading){
         return(<Spinner/>)
     }
@@ -78,37 +84,67 @@ export function Index(){
         const data = new FormData(e.currentTarget as HTMLFormElement)
         const prompt = data.get("prompt-generate-task") as string
         if(!prompt?.trim()) return
+        
+        let messageResponse = {"message": "", "type": null as typeMessage}
 
         try{
             setIsGeneratingTask(true)
-            const response = await createNewTaskByAI(prompt)
+            await createNewTaskByAI(prompt)
+
+            messageResponse = {
+                "message": "Sua tarefa foi gerada com sucesso!", 
+                "type": "success"
+            }
             
+        } catch(error: any){
+            messageResponse = {
+                "message": error.message, 
+                "type": "error"
+            }
+
         } finally{
+            setMessage(messageResponse)
             setIsGeneratingTask(false)
+        }
+
+        // Reload after 2s (in the success case)
+        if(messageResponse.type === "success") {
+            setTimeout(() => {
+                window.location.reload()
+            }, 2000)
         }
     }
 
     // AI generate task component
     const AIGenerateTaskComponent = (
         <div className="ai-div">
-            <h2>Crie suas tarefas com IA</h2>
-            <p>
-                Descreva o que você precisa fazer e deixe a 
-                IA organizar suas tarefas!
-            </p>
+            <div>
+                <h2>Crie suas tarefas com IA</h2>
+                <p>
+                    Descreva o que você precisa fazer e deixe a 
+                    IA organizar suas tarefas!
+                </p>
+            </div>
 
-            <form onSubmit={handleGenerateTask}>
-                <input 
-                    type="text" 
-                    name="prompt-generate-task"
-                    required
-                    placeholder="Ex: Preciso estudar para uma prova de Java amanhã..."
-                />
+            <div>
+                <form onSubmit={handleGenerateTask}>
+                    <input 
+                        type="text" 
+                        name="prompt-generate-task"
+                        required
+                        placeholder="Ex: Preciso estudar para uma prova de Java amanhã..."
+                    />
 
-                <Button typeButton="submit" disabled={isGeneratingTask}>
-                    {isGeneratingTask ? "Gerando Tarefa..." : "Gerar Tarefa"}
-                </Button>
-            </form>
+                    <Button typeButton="submit" disabled={isGeneratingTask}>
+                        {isGeneratingTask ? "Gerando Tarefa..." : "Gerar Tarefa"}
+                    </Button>
+                </form>
+
+                {message.message && (
+                    <p className={`message ${message.type}-message`}>{message.message}</p>
+                )}
+
+            </div>
         </div>
     )
 

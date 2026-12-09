@@ -87,7 +87,7 @@ function NewTask({ onClose }: {onClose: ()=>void}){
                     (event) => handlerFormNewTask(
                         event, { onClose, setErrorMessage, queryClient })}>
                     
-                    {errorMessage && (<p className="error-message">{errorMessage}</p>)}
+                    {errorMessage && (<p className="message error-message">{errorMessage}</p>)}
                     
                     <div className="fields-container">
                         <div className="label-input-div">

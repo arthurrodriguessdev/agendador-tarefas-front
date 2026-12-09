@@ -15,7 +15,8 @@ export async function deleteTask(idTask: number){
 }
 
 export async function createNewTaskByAI(prompt: string){
-    return await callAPI("/tarefas/generate/", true, "POST")
+    const body = {'prompt': prompt}
+    return await callAPI("/tarefas/gerar", true, "POST", body)
 }
 
 export function useTasksData(){
