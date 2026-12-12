@@ -11,10 +11,6 @@ export async function callAPI(
 ){
     const headers: HeadersInit = {}
 
-    if(isAuthenticated){
-        headers["Authorization"] = "Bearer "
-    }
-
     if(body){
         headers["Content-Type"] = "application/json"
     }
@@ -22,6 +18,9 @@ export async function callAPI(
     const response = await fetch(`${BASE_URL}${endpointURI}`, {
         headers,
         method: methodName,
+        credentials: isAuthenticated || endpointURI.includes("/login")
+            ? "include" // Envia o que estiver armazenado em cookies no navegador
+            : "same-origin",
         body: body != null ? JSON.stringify(body) : null
     })
 
