@@ -19,7 +19,7 @@ export async function callAPI(
         headers,
         method: methodName,
         credentials: isAuthenticated || endpointURI.includes("/login")
-            ? "include" // Envia o que estiver armazenado em cookies no navegador
+            ? "include" // Sending values of the cookies
             : "same-origin",
         body: body != null ? JSON.stringify(body) : null
     })

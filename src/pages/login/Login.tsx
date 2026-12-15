@@ -1,51 +1,79 @@
 import './login.css'
-import { type SubmitEvent as ReactSubmitEvent } from "react"
+import { useState, type SubmitEvent as ReactSubmitEvent } from "react"
 import { AuthenticationLayout } from '../../components/authentication/AuthenticationLayout.tsx'
 import { Button } from '../../components/Button.tsx'
 import { Link, useNavigate } from 'react-router-dom'
 import { getAccessToken } from '../../services/authService.ts'
-
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
 
 export function Login(){
+    const navigate = useNavigate()
+    const [isLoading, setIsLoading] = useState(false)
+    const [errorMessage, setErrorMessage] = useState("")
+    const [showPassword, setShowPassword] = useState(false)
+
     async function handlerLogin(e: ReactSubmitEvent){
         e.preventDefault()
-        const navigate = useNavigate()
+        setErrorMessage("")
 
         try{
             const data = new FormData(e.currentTarget as HTMLFormElement)
             const email = data.get('email') as string
-            const password = data.get('password') as string
-            if(!email || !password) throw Error('Erro no login!') // tratar exibindo msg de erro dps
+            const senha = data.get('senha') as string
+            if(!email || !senha) throw Error('Informe seu e-mail e sua senha.')
 
-            await getAccessToken({email, password})
+            setIsLoading(true)
+            await getAccessToken({email, senha})
             navigate("/tasks/")
 
         } catch(error: any){
-            console.log(error.message)
+            setErrorMessage(error.message)
+        } finally{
+            setIsLoading(false)
         }
     }
 
     return (
         <AuthenticationLayout 
             title="Seja bem-vindo!" 
-            description="Realize seu login e comece a projetar sua próxima atividade!">
+            description="Acesse sua conta para continuar organizando suas atividades."
+            mode="login">
 
             <form onSubmit={handlerLogin}>
                 <div className="fields-container">
                     <div className="label-input-div">
-                        <label>E-mail:</label>
-                        <input type="email" name="email"/>
+                        <label htmlFor="login-email">E-mail:</label>
+                        <div className="input-with-icon">
+                            <Mail />
+                            <input id="login-email" type="email" name="email" placeholder="seuemail@exemplo.com" required/>
+                        </div>
                     </div>
 
                     <div className="label-input-div">
-                        <label>Senha:</label>
-                        <input type="password" name="password"/>
+                        <label htmlFor="login-password">Senha:</label>
+                        <div className="input-with-icon">
+                            <LockKeyhole />
+                            <input id="login-password" type={showPassword ? "text" : "password"} name="senha" placeholder="Digite sua senha" required/>
+                            <button 
+                                type="button" 
+                                className="password-toggle" 
+                                onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}>
+                                {showPassword ? <EyeOff /> : <Eye />}
+                            </button>
+                        </div>
                     </div>
-                    <Button typeButton="submit">Entrar</Button>
+
+                    {errorMessage && (<p className="message error-message">{errorMessage}</p>)}
+
+                    <Button typeButton="submit" disabled={isLoading}>
+                        <span>{isLoading ? "Entrando..." : "Entrar"}</span>
+                        {!isLoading && <ArrowRight />}
+                    </Button>
                 </div>
-                <span>
-                    <Link to="/auth/register/">Não tem conta? Clique aqui</Link>
-                </span>
+                <p className="auth-switch">
+                    Ainda não tem uma conta?
+                    <Link to="/auth/register/">Criar conta</Link>
+                </p>
             </form>   
         </AuthenticationLayout>
     )
