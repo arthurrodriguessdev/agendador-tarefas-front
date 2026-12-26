@@ -12,3 +12,8 @@ export async function userRegister(registerUserDTO: RegisterDTO){
 export async function isAuthenticated(){
     return await callAPI("/usuarios/auth/validate", true, "GET")
 }
+
+// return informations about authenticated user, such as name
+export async function getInfoAuthenticatedUser(){
+    return await callAPI("/usuarios/auth/me", true, "GET")
+}

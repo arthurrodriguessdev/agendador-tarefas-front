@@ -8,3 +8,7 @@ export interface RegisterDTO{
     email: string,
     senha: string
 }
+
+export interface AuthenticatedUser{
+    nome: string
+}

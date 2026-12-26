@@ -6,14 +6,31 @@ import { ClipboardList, Clock, Bell, CircleX } from "lucide-react"
 import { stringToISOFormat } from "../../services/utilities/dateUtilities.ts"
 import { Spinner } from "../../components/Spinner.tsx"
 import { Button } from "../../components/Button.tsx"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { type SubmitEvent as ReactSubmitEvent } from "react"
 import {  createNewTaskByAI } from "../../services/taskService.ts"
+import { getInfoAuthenticatedUser } from "../../services/authService.ts"
+import type { AuthenticatedUser } from "../../types/Auth.ts"
 
 
 export function Index(){
     const { data, isLoading, isError } = useTasksData()
     const [isGeneratingTask, setIsGeneratingTask] = useState(false)
+    const [dataUser, setDataUser] = useState<AuthenticatedUser | null>(null)
+
+    // Call the API that return data of authenticated user for to show on the index page
+    useEffect(() =>{
+        async function fetchUser(){
+            try{
+                const user = await getInfoAuthenticatedUser()
+                setDataUser(user)
+            } catch (error: any){
+                console.error(error)
+            }
+        }
+
+        fetchUser()
+    }, [])
 
     type typeMessage = "success" | "error" | null
     const [message, setMessage] = useState({
@@ -158,7 +175,7 @@ export function Index(){
                     <span className="date-span">
                         {dateNow}
                     </span>
-                    <h1>Olá, Arthur!</h1>
+                    <h1>Olá, {dataUser?.nome}!</h1>
                 </div>
             </div>
             <div className="task-cards">
