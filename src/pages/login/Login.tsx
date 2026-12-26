@@ -45,7 +45,13 @@ export function Login(){
                         <label htmlFor="login-email">E-mail:</label>
                         <div className="input-with-icon">
                             <Mail />
-                            <input id="login-email" type="email" name="email" placeholder="seuemail@exemplo.com" required/>
+                            <input 
+                                id="login-email" 
+                                type="email" 
+                                name="email" 
+                                placeholder="seuemail@exemplo.com" 
+                                disabled={isLoading}
+                                required/>
                         </div>
                     </div>
 
@@ -53,11 +59,19 @@ export function Login(){
                         <label htmlFor="login-password">Senha:</label>
                         <div className="input-with-icon">
                             <LockKeyhole />
-                            <input id="login-password" type={showPassword ? "text" : "password"} name="senha" placeholder="Digite sua senha" required/>
+                            <input 
+                                id="login-password" 
+                                type={showPassword ? "text" : "password"} 
+                                name="senha" 
+                                placeholder="Digite sua senha"
+                                disabled={isLoading} 
+                                required/>
                             <button 
                                 type="button" 
                                 className="password-toggle" 
-                                onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}>
+                                disabled={isLoading}
+                                onClick={() => setShowPassword(!showPassword)} 
+                                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}>
                                 {showPassword ? <EyeOff /> : <Eye />}
                             </button>
                         </div>

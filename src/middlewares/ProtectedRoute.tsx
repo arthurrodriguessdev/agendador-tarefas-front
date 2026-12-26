@@ -20,7 +20,6 @@ export function ProtectedRoute() {
         validateAuthentication()
     }, [])
 
-
     if(authenticated === null) {
         return <Spinner/>
     }
