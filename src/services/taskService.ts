@@ -19,6 +19,14 @@ export async function createNewTaskByAI(prompt: string){
     return await callAPI("/tarefas/gerar", true, "POST", body)
 }
 
+export async function cancelTask(idTask: number){
+    return await callAPI(`/tarefas/${idTask}/cancelar`, true, "PATCH")
+}
+
+export async function reactivateTask(idTask: number){
+    return await callAPI(`/tarefas/${idTask}/reativar`, true, "PATCH")
+}
+
 export function useTasksData(){
     return useQuery({
         queryFn: getAllTasks,

@@ -24,9 +24,7 @@ export async function callAPI(
         body: body != null ? JSON.stringify(body) : null
     })
 
-    if(!response.ok){
-        return handleErrors(response)
-    }
-
+    if(!response.ok) return handleErrors(response)
+    if(response.status === 204) return null
     return await response.json()
 }

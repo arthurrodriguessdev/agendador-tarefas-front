@@ -11,6 +11,7 @@ import { type SubmitEvent as ReactSubmitEvent } from "react"
 import {  createNewTaskByAI } from "../../services/taskService.ts"
 import { getInfoAuthenticatedUser } from "../../services/authService.ts"
 import type { AuthenticatedUser } from "../../types/Auth.ts"
+import { EmptyState } from "../../components/EmptyState.tsx"
 
 
 export function Index(){
@@ -217,7 +218,13 @@ export function Index(){
             {/* Section Next Tasks */}
             <div className="next-tasks-div">
                 {nextTasksComponentHeader}
-                {nextTasksComponentBody}
+
+                {listPendingSorted.length > 0 ? (nextTasksComponentBody) : (
+                    <EmptyState>
+                        <p>Nenhuma notificação agendada.</p>
+                        <span>Suas próximas tarefas aparecerão aqui quando forem criadas.</span>
+                    </EmptyState>
+                )}
             </div>
         </div>
     )

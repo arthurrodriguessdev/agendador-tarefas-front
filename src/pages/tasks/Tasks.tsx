@@ -3,13 +3,21 @@ import { useTasksData } from "../../services/taskService.ts"
 import { TaskStatus } from "../../types/enums/tasksEnum.ts"
 import type { CreateTask, Task } from "../../types/Task.ts"
 import { Modal } from "../../components/Modal.tsx"
-import { useState, type SubmitEvent as ReactSubmitEvent } from "react"
+import { useState, useEffect, type SubmitEvent as ReactSubmitEvent } from "react"
 import { Button } from "../../components/Button.tsx"
-import { createNewTask, deleteTask } from "../../services/taskService.ts"
+import { createNewTask, deleteTask, cancelTask, reactivateTask } from "../../services/taskService.ts"
 import { format } from "date-fns"
 import { QueryClient, useQueryClient } from "@tanstack/react-query"
-import { EditIcon, TrashIcon, PlusIcon } from "lucide-react"
+import { 
+    EditIcon, 
+    TrashIcon, 
+    PlusIcon, 
+    CircleOff, 
+    RotateCcw 
+} from "lucide-react"
 import { Link } from "react-router-dom"
+import { EmptyState } from "../../components/EmptyState.tsx"
+
 
 function getClassNameStatusTaskBadge(statusTask: string):string{
     switch(statusTask){
@@ -59,19 +67,6 @@ async function handlerFormNewTask(
     }
 }
 
-export async function TaskDelete(idTask: number, queryClient: QueryClient, taskName: string){
-    const confirmMessage = `Tem certeza que deseja apagar a tarefa: ${taskName}?`
-    const deleteConfirm = confirm(confirmMessage)
-    if(!deleteConfirm){
-        return
-    }
-
-    await deleteTask(idTask)
-    queryClient.invalidateQueries({
-        queryKey: ["all-tasks-data"]
-    })
-}
-
 function NewTask({ onClose }: {onClose: ()=>void}){
     const [errorMessage, setErrorMessage] = useState("")
     const queryClient = useQueryClient() // Cache manager
@@ -113,16 +108,91 @@ function NewTask({ onClose }: {onClose: ()=>void}){
 }
 
 export function Tasks(){
-    const { data, isLoading, isError } = useTasksData()
+    const [isCancelling, setIsCancelling] = useState<number|null>(null)
+    const [isReactivating, setIsReactivating] = useState<number|null>(null)
+    const [errorMessage, setErrorMessage] = useState("")
+    const [successMessage, setSuccessMessage] = useState("")
     const [openModalCreateTask, setOpenModalCreateTask] = useState(false)
+    const [isDeleting, setIsDeleting] = useState<number|null>(null)
+    const { data, isLoading, isError } = useTasksData()
     const queryClient = useQueryClient()
 
-    if(isLoading){
-        return(<Spinner/>)
+    // Clear the success message in 2s
+    useEffect(() => {
+        if(!successMessage) return
+        const timeout = setTimeout(() => {
+            setSuccessMessage("")
+        }, 2000)
+
+        return () => clearTimeout(timeout)
+    }, [successMessage])
+
+    if(isLoading) return(<Spinner/>)
+    if(isError) return(<h1>Erro ao fazer a requisição</h1>)
+
+    function limparMensagens(){
+        setErrorMessage("")
+        setSuccessMessage("")
     }
 
-    if(isError){
-        return( <h1>Erro ao fazer a requisição</h1> )
+    async function handlerDeleteTask(idTask: number, taskName: string){
+        if(!confirm(`Tem certeza que deseja apagar a tarefa: ${taskName}?`)) return
+
+        try{
+            limparMensagens()
+            setIsDeleting(idTask)
+
+            await deleteTask(idTask)
+            setSuccessMessage("Tarefa excluída com sucesso!")
+            
+            queryClient.invalidateQueries({
+                queryKey: ["all-tasks-data"]
+            })
+        } catch(error: any){
+            setErrorMessage(error.message)
+        } finally{
+            setIsDeleting(null)
+        }
+    }
+
+    async function handlerCancelTask(idTask: number){
+        if(!confirm("Tem certeza que deseja cancelar a tarefa? Ela NÃO será notificada.")) return
+
+        try{
+            limparMensagens()
+            setIsCancelling(idTask)
+
+            await cancelTask(idTask)
+            setSuccessMessage("Tarefa cancelada com sucesso!")
+
+            queryClient.invalidateQueries({
+                queryKey: ["all-tasks-data"]
+            })
+        } catch(error: any){
+            setErrorMessage(error.message)
+        } finally{
+            setIsCancelling(null)
+        }
+    }
+
+    async function handlerReactivateTask(idTask: number){
+        if(!confirm("Tem certeza que deseja reativar esta tarefa?")) return
+
+        try{
+            limparMensagens()
+            setIsReactivating(idTask)
+
+            await reactivateTask(idTask)
+            setSuccessMessage("Tarefa reativada com sucesso!")
+
+            queryClient.invalidateQueries({
+                queryKey: ["all-tasks-data"]
+            })
+        } catch(error: any){
+            setErrorMessage(error.message)
+        } finally{
+            setIsReactivating(null)
+        }
     }
 
     const taskList = data?.map((task: Task)=>{
@@ -130,16 +200,65 @@ export function Tasks(){
             <tr key={task.id}>
                 <td>
                     <div className="table-actions">
-                        <Link to={""} className="action-edit"><EditIcon/></Link>
+                        {/* Task pending actions  */}
+                        {task.status === TaskStatus.PENDENTE && (
+                            <>
+                                <Link to={""} className="action-edit">
+                                    <EditIcon/>
+                                </Link>
 
-                        <button 
-                            type="button"
-                            onClick={() => TaskDelete(task.id, queryClient, task.nomeTarefa)}
-                            title="Excluir tarefa"
-                            className="action-delete"
-                        >
-                            <TrashIcon/>
-                        </button>
+                                <button
+                                    type="button"
+                                    onClick={() => handlerDeleteTask(task.id, task.nomeTarefa)}
+                                    title="Excluir tarefa"
+                                    className="action-delete"
+                                    disabled={isDeleting !== null}
+                                >
+                                    <TrashIcon/>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="div-cancel-task action-cancel"
+                                    title="Cancelar tarefa"
+                                    onClick={() => handlerCancelTask(task.id)}
+                                    disabled={isCancelling !== null}
+                                >
+                                    <CircleOff/>
+                                    <span>
+                                        {isCancelling === task.id ? "Cancelando..." : "Cancelar"}
+                                    </span>
+                                </button>
+                            </>
+                        )}
+
+                        {/* Task cancelled actions */}
+                        {task.status === TaskStatus.CANCELADO && (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={() => handlerDeleteTask(task.id, task.nomeTarefa)}
+                                    title="Excluir tarefa"
+                                    className="action-delete"
+                                    disabled={isDeleting !== null}
+                                >
+                                    <TrashIcon/>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="div-reactivate-task action-reactivate"
+                                    title="Reativar tarefa"
+                                    onClick={() => handlerReactivateTask(task.id)}
+                                    disabled={isReactivating !== null}
+                                >
+                                    <RotateCcw/>
+                                    <span>
+                                        {isReactivating === task.id ? "Reativando..." : "Reativar"}
+                                    </span>
+                                </button>
+                            </>
+                        )}
                     </div>
                 </td>
                 <td>{task.nomeTarefa}</td>
@@ -156,6 +275,8 @@ export function Tasks(){
 
     return(
         <div>
+            {errorMessage && (<p className="message error-message">{errorMessage}</p>)}
+            {successMessage && (<p className="message success-message">{successMessage}</p>)}
             <div className="sub-header-div">
                 <h1>Tarefas</h1>
                 <Button 
@@ -178,13 +299,20 @@ export function Tasks(){
                         </tr>
                     </thead>
                     <tbody>
-                        {taskList}
+                        {taskList.length > 0 ? (taskList) : (
+                            <tr>
+                                <td colSpan={6}>
+                                    <EmptyState>
+                                        <p>Nenhuma tarefa encontrada.</p>
+                                        <span>Comece criando sua primeira tarefa!</span>
+                                    </EmptyState>
+                                </td>
+                            </tr>
+                        )}
                     </tbody>
                 </table>
             </div>
-
             {openModalCreateTask && <NewTask onClose={()=>setOpenModalCreateTask(false)}/>}
-
         </div>
     )
 }
