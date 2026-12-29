@@ -200,22 +200,22 @@ export function Tasks(){
             <tr key={task.id}>
                 <td>
                     <div className="table-actions">
+                        <button
+                            type="button"
+                            onClick={() => handlerDeleteTask(task.id, task.nomeTarefa)}
+                            title="Excluir tarefa"
+                            className="action-delete"
+                            disabled={isDeleting !== null}
+                        >
+                            <TrashIcon/>
+                        </button>
+
                         {/* Task pending actions  */}
                         {task.status === TaskStatus.PENDENTE && (
                             <>
                                 <Link to={""} className="action-edit">
                                     <EditIcon/>
                                 </Link>
-
-                                <button
-                                    type="button"
-                                    onClick={() => handlerDeleteTask(task.id, task.nomeTarefa)}
-                                    title="Excluir tarefa"
-                                    className="action-delete"
-                                    disabled={isDeleting !== null}
-                                >
-                                    <TrashIcon/>
-                                </button>
 
                                 <button
                                     type="button"
@@ -235,16 +235,6 @@ export function Tasks(){
                         {/* Task cancelled actions */}
                         {task.status === TaskStatus.CANCELADO && (
                             <>
-                                <button
-                                    type="button"
-                                    onClick={() => handlerDeleteTask(task.id, task.nomeTarefa)}
-                                    title="Excluir tarefa"
-                                    className="action-delete"
-                                    disabled={isDeleting !== null}
-                                >
-                                    <TrashIcon/>
-                                </button>
-
                                 <button
                                     type="button"
                                     className="div-reactivate-task action-reactivate"
