@@ -3,7 +3,7 @@ import { useTasksData } from "../../services/taskService"
 import type { Task } from "../../types/Task.ts"
 import { TaskStatus } from "../../types/enums/tasksEnum.ts"
 import { ClipboardList, Clock, Bell, CircleX } from "lucide-react"
-import { stringToISOFormat } from "../../services/utilities/dateUtilities.ts"
+import { stringToISOFormat, getTimeUntilTaskEvent } from "../../services/utilities/dateUtilities.ts"
 import { Spinner } from "../../components/Spinner.tsx"
 import { Button } from "../../components/Button.tsx"
 import { useEffect, useState } from "react"
@@ -18,9 +18,10 @@ export function Index(){
     const { data, isLoading, isError } = useTasksData()
     const [isGeneratingTask, setIsGeneratingTask] = useState(false)
     const [dataUser, setDataUser] = useState<AuthenticatedUser | null>(null)
+    const [currentDateTime, setCurrentDateTime] = useState(Date.now())
 
     // Call the API that return data of authenticated user for to show on the index page
-    useEffect(() =>{
+    useEffect(()=>{
         async function fetchUser(){
             try{
                 const user = await getInfoAuthenticatedUser()
@@ -31,6 +32,15 @@ export function Index(){
         }
 
         fetchUser()
+    }, [])
+
+    // Call the function that sincronize the time 
+    useEffect(()=>{
+        const interval = setInterval(()=>{
+            setCurrentDateTime(Date.now())
+        }, 1000)
+
+        return () => clearInterval(interval);
     }, [])
 
     type typeMessage = "success" | "error" | null
@@ -85,8 +95,19 @@ export function Index(){
                         <p>{task.descricaoTarefa}</p>
                     </div>
 
-                    <p>Evento: {task.dataEvento}</p>
-                    <p>Notificação em: COLOCAR DPS</p>
+                    <p className="task-event-date">
+                        <span>Evento</span>
+                        <time>{task.dataEvento}</time>
+                    </p>
+                    <div className="task-countdown">
+                        <span className="task-countdown-icon" aria-hidden="true">
+                            <Clock />
+                        </span>
+                        <div>
+                            <span className="task-countdown-label">Notificação em</span>
+                            <strong>{getTimeUntilTaskEvent(task.dataEvento, currentDateTime)}</strong>
+                        </div>
+                    </div>
                 </div>
             )
             

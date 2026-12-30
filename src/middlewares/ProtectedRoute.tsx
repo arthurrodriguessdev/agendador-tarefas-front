@@ -24,7 +24,7 @@ export function ProtectedRoute() {
         return <Spinner/>
     }
 
-    if(!authenticated) {
+    if(!authenticated){
         return <Navigate to="/auth/login/" replace />
     }
 
