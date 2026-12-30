@@ -3,3 +3,5 @@ export enum TaskStatus{
     NOTIFICADO = "NOTIFICADO",
     CANCELADO = "CANCELADO"
 }
+
+export type TaskStatusFilter = TaskStatus | "TODAS"

@@ -1,6 +1,6 @@
 import { Spinner } from "../../components/Spinner.tsx"
 import { useTasksData } from "../../services/taskService.ts"
-import { TaskStatus } from "../../types/enums/tasksEnum.ts"
+import { TaskStatus, type TaskStatusFilter } from "../../types/enums/tasksEnum.ts"
 import type { CreateTask, Task } from "../../types/Task.ts"
 import { Modal } from "../../components/Modal.tsx"
 import { useState, useEffect, type SubmitEvent as ReactSubmitEvent } from "react"
@@ -13,7 +13,8 @@ import {
     TrashIcon, 
     PlusIcon, 
     CircleOff, 
-    RotateCcw 
+    RotateCcw,
+    ListFilter
 } from "lucide-react"
 import { Link } from "react-router-dom"
 import { EmptyState } from "../../components/EmptyState.tsx"
@@ -29,6 +30,15 @@ function getClassNameStatusTaskBadge(statusTask: string):string{
             return "badge success"
         default:
             return "badge info"
+    }
+}
+
+function getKeysLabelsFilters():Record<string, TaskStatusFilter>{
+    return {
+        "Todas": "TODAS",
+        "Pendentes": TaskStatus.PENDENTE,
+        "Canceladas": TaskStatus.CANCELADO,
+        "Notificadas": TaskStatus.NOTIFICADO
     }
 }
 
@@ -74,11 +84,14 @@ function NewTask({ onClose }: {onClose: ()=>void}){
     return ( 
         <Modal onClose={onClose}>
             <div className="modal-header">
-                <h2>Nova tarefa</h2>
+                <div>
+                    <h2>Nova tarefa</h2>
+                    <p className="task-form-description">Preencha os detalhes para organizar seu próximo compromisso.</p>
+                </div>
             </div>
 
             <div className="modal-body">
-                <form onSubmit={
+                <form className="task-create-form" onSubmit={
                     (event) => handlerFormNewTask(
                         event, { onClose, setErrorMessage, queryClient })}>
                     
@@ -99,7 +112,11 @@ function NewTask({ onClose }: {onClose: ()=>void}){
                             <label>Data do evento:</label>
                             <input type="datetime-local" name="dataEvento" required/>
                         </div>
-                        <Button typeButton="submit">Criar Tarefa</Button>
+                        <div className="task-form-actions">
+                            <Button typeButton="submit">
+                                <PlusIcon/> Criar tarefa
+                            </Button>
+                        </div>
                     </div>
                 </form>         
             </div>
@@ -114,8 +131,10 @@ export function Tasks(){
     const [successMessage, setSuccessMessage] = useState("")
     const [openModalCreateTask, setOpenModalCreateTask] = useState(false)
     const [isDeleting, setIsDeleting] = useState<number|null>(null)
+    const [statusFilter, setStatusFilter] = useState<TaskStatusFilter>("TODAS")
     const { data, isLoading, isError } = useTasksData()
     const queryClient = useQueryClient()
+    const taskStatusOptionsFilters = getKeysLabelsFilters()
 
     // Clear the success message in 2s
     useEffect(() => {
@@ -135,6 +154,7 @@ export function Tasks(){
         setSuccessMessage("")
     }
 
+    // DELETE TASK
     async function handlerDeleteTask(idTask: number, taskName: string){
         if(!confirm(`Tem certeza que deseja apagar a tarefa: ${taskName}?`)) return
 
@@ -155,6 +175,7 @@ export function Tasks(){
         }
     }
 
+    // CANCEL TASK
     async function handlerCancelTask(idTask: number){
         if(!confirm("Tem certeza que deseja cancelar a tarefa? Ela NÃO será notificada.")) return
 
@@ -175,6 +196,7 @@ export function Tasks(){
         }
     }
 
+    // REACTIVATE TASK
     async function handlerReactivateTask(idTask: number){
         if(!confirm("Tem certeza que deseja reativar esta tarefa?")) return
 
@@ -195,7 +217,12 @@ export function Tasks(){
         }
     }
 
-    const taskList = data?.map((task: Task)=>{
+    const tasks = data ?? []
+    const filteredTasks = statusFilter === "TODAS"
+        ? tasks
+        : tasks.filter((task: Task) => task.status === statusFilter)
+
+    const taskList = filteredTasks.map((task: Task)=>{
         return (
             <tr key={task.id}>
                 <td>
@@ -276,6 +303,38 @@ export function Tasks(){
                 </Button>
             </div>
 
+            <section className="task-filters" aria-label="Filtros de tarefas">
+                <div className="task-filters-heading">
+                    <span className="task-filters-icon"><ListFilter aria-hidden="true"/></span>
+                    <div>
+                        <h2>Filtrar por status</h2>
+                        <p>Encontre rapidamente as tarefas que procura.</p>
+                    </div>
+                </div>
+
+                <div className="task-filter-options">
+                    {Object.entries(taskStatusOptionsFilters).map(([label, value]) =>{
+                        // get count task with correct status
+                        const count = value === "TODAS"
+                            ? tasks.length
+                            : tasks.filter((task: Task) => task.status === value).length;
+
+                        return (
+                            <button
+                                key={value}
+                                type="button"
+                                className={`task-filter-button${statusFilter === value ? " active" : ""}`}
+                                aria-pressed={statusFilter === value}
+                                onClick={() => setStatusFilter(value)}
+                            >
+                                <span>{label}</span>
+                                <span className="task-filter-count">{count}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </section>
+
             <div>
                 <table>
                     <thead>
@@ -293,8 +352,16 @@ export function Tasks(){
                             <tr>
                                 <td colSpan={6}>
                                     <EmptyState>
-                                        <p>Nenhuma tarefa encontrada.</p>
-                                        <span>Comece criando sua primeira tarefa!</span>
+                                        <p>
+                                            {statusFilter === "TODAS"
+                                                ? "Nenhuma tarefa encontrada."
+                                                : "Nenhuma tarefa com este status."}
+                                        </p>
+                                        <span>
+                                            {statusFilter === "TODAS"
+                                                ? "Comece criando sua primeira tarefa!"
+                                                : "Escolha outro filtro ou crie uma nova tarefa."}
+                                        </span>
                                     </EmptyState>
                                 </td>
                             </tr>

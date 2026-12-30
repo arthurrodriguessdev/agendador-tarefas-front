@@ -107,7 +107,7 @@ export function Index(){
 
         try{
             setIsGeneratingTask(true)
-            const createdTasks = await createNewTaskByAI(prompt)
+            await createNewTaskByAI(prompt)
 
             messageResponse = {
                 "message": "Sua tarefa foi gerada com sucesso!", 

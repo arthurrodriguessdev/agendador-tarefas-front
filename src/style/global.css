@@ -642,3 +642,184 @@ tbody tr:hover{
     font-size: var(--font-size-sm);
     color: var(--text-muted-color, #64748b);
 }
+
+/* Task list filters */
+.task-filters{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    border: 1px solid var(--background-secundary-color);
+    border-radius: 12px;
+    background-color: var(--background-forms-color);
+}
+
+.task-filters-heading{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.task-filters-icon{
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: color-mix(in srgb, var(--highlight-color), transparent 88%);
+    color: var(--highlight-color);
+}
+
+.task-filters-icon svg{
+    width: 20px;
+    height: 20px;
+}
+
+.task-filters-heading h2{
+    margin-bottom: 4px;
+    color: var(--text-black-color);
+    font-size: var(--font-size-base);
+}
+
+.task-filters-heading p{
+    color: var(--text-muted-color, #64748b);
+    font-size: var(--font-size-sm);
+}
+
+.task-filter-options{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.task-filter-button{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 40px;
+    padding: 7px 12px;
+    border: 1px solid var(--background-secundary-color);
+    border-radius: 9px;
+    background-color: var(--background-default-color);
+    color: var(--text-black-color);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.task-filter-button:hover{
+    border-color: var(--highlight-color);
+}
+
+.task-filter-button.active{
+    border-color: var(--highlight-color);
+    background-color: color-mix(in srgb, var(--highlight-color), transparent 88%);
+    color: var(--highlight-color);
+}
+
+.task-filter-button:focus-visible{
+    outline: 2px solid var(--highlight-color);
+    outline-offset: 2px;
+}
+
+.task-filter-count{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background-color: var(--background-secundary-color);
+    color: var(--text-muted-color, #64748b);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.task-filter-button.active .task-filter-count{
+    background-color: var(--highlight-color);
+    color: #fff;
+}
+
+/* New task form */
+.modal:has(.task-create-form){
+    width: min(92vw, 680px);
+}
+
+.task-form-description{
+    margin-top: 6px;
+    color: var(--text-muted-color, #64748b);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+}
+
+.task-create-form .fields-container{
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.task-create-form .label-input-div{
+    display: grid;
+    grid-template-columns: minmax(140px, 180px) minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+}
+
+.task-create-form .label-input-div label{
+    padding-top: 13px;
+    color: var(--text-black-color);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
+.task-create-form input,
+.task-create-form textarea{
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 11px 13px;
+    border: 1px solid var(--background-secundary-color);
+    border-radius: 9px;
+    outline: none;
+    background-color: var(--background-forms-color);
+    color: var(--text-black-color);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.task-create-form textarea{
+    min-height: 100px;
+    resize: vertical;
+}
+
+.task-create-form input:focus,
+.task-create-form textarea:focus{
+    border-color: var(--highlight-color);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--highlight-color), transparent 84%);
+}
+
+.task-create-form input::placeholder,
+.task-create-form textarea::placeholder{
+    color: var(--text-muted-color, #64748b);
+}
+
+.task-form-actions{
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4px;
+}
+
+.task-form-actions .btn-default{
+    min-height: 44px;
+    border-radius: 9px;
+    font-weight: 600;
+}
